@@ -1,1 +1,185 @@
-<p>login works!</p>
+<div class="grid min-h-screen grid-cols-1 bg-background lg:grid-cols-12">
+  <div class="flex flex-col justify-between px-6 py-7 sm:px-12 lg:col-span-5 lg:px-14">
+    <div class="flex items-center gap-2.5">
+      <img src="/images/employee.png" alt="employee-logo" class="w-10 h-10" />
+      <div class="leading-tight">
+        <p class="text-[13px] font-bold tracking-tight text-[#111111]">Employee</p>
+        <p class="text-[11px] text-neutral-500">Management</p>
+      </div>
+    </div>
+
+    <div class="mx-auto my-10 w-full max-w-95">
+      <p class="text-[11px] font-bold tracking-wider text-[#0f766e] uppercase">
+        Portal Internal Departemen
+      </p>
+      <h1 class="mt-2 text-[28px] font-bold tracking-tight text-[#111111]">Masuk ke akun anda</h1>
+      <p class="mt-2 text-[13px] leading-relaxed text-neutral-500">
+        Kelola data karyawan departemen dalam satu workspace.
+      </p>
+
+      <form class="mt-7 space-y-4" [formGroup]="loginForm" (ngSubmit)="submitLogin()">
+        <div class="space-y-1.5">
+          <label hlmLabel for="login-username" class="text-xs font-semibold text-[#111111]">
+            Username
+          </label>
+          <input
+            hlmInput
+            id="login-username"
+            name="identifier"
+            formControlName="username"
+            type="text"
+            class="h-11 rounded-lg border-neutral-200 bg-white px-3.5 text-sm text-[#111111] focus-visible:border-[#111111] focus-visible:ring-0"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label hlmLabel for="login-password" class="text-xs font-semibold text-[#111111]">
+              Kata Sandi
+            </label>
+            <button
+              type="button"
+              class="text-xs font-medium text-[#0f766e] transition hover:underline"
+              (click)="onForgotPassword()"
+            >
+              Lupa kata sandi?
+            </button>
+          </div>
+          <div class="relative">
+            <input
+              hlmInput
+              id="login-password"
+              name="password"
+              formControlName="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="h-11 rounded-lg border-neutral-200 bg-white pr-10 pl-3.5 text-sm text-[#111111] focus-visible:border-[#111111] focus-visible:ring-0"
+            />
+            <button
+              type="button"
+              class="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-400 transition hover:text-neutral-700"
+              aria-label="Toggle password"
+              (click)="showPassword.set(!showPassword())"
+            >
+              <ng-icon [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'" class="text-base" />
+            </button>
+          </div>
+        </div>
+
+        <button
+          hlmBtn
+          type="submit"
+          class="mt-2 h-11 w-full rounded-lg bg-[#111111] text-[13px] font-semibold text-white hover:bg-neutral-800"
+        >
+          Masuk
+        </button>
+      </form>
+    </div>
+
+    <p class="text-[11px] text-neutral-400">
+      © 2026 Employee Management • Hubungi Admin IT jika terkendala akses
+    </p>
+  </div>
+
+  <div class="hidden bg-[#F7F7F4] p-10 lg:col-span-7 lg:flex lg:items-center lg:justify-center">
+    <div class="flex h-full max-h-190 w-full flex-col items-center justify-center px-10 py-14">
+      <div class="relative flex size-90 items-center justify-center">
+        <div
+          class="absolute inset-6 rounded-full border border-neutral-200/80 bg-neutral-200/20"
+        ></div>
+        <div class="absolute inset-16 rounded-full bg-[#F7F7F4]"></div>
+
+        <span
+          class="absolute top-5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-neutral-300"
+        ></span>
+        <span
+          class="absolute bottom-5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-neutral-300"
+        ></span>
+        <span
+          class="absolute top-1/2 left-3 size-1.5 -translate-y-1/2 rounded-full bg-[#0d9488]/60"
+        ></span>
+        <span
+          class="absolute top-1/2 right-3 size-1.5 -translate-y-1/2 rounded-full bg-[#0d9488]/60"
+        ></span>
+
+        <div class="absolute h-px w-64 rotate-45 bg-neutral-200"></div>
+        <div class="absolute h-px w-64 -rotate-45 bg-neutral-200"></div>
+
+        <div
+          class="relative z-10 flex size-24 items-center justify-center rounded-2xl bg-[#111111] text-white shadow-lg"
+        >
+          <ng-icon name="lucideUser" class="text-4xl" />
+          <span class="absolute top-3.5 right-3.5 size-2 rounded-full bg-[#0d9488]"></span>
+        </div>
+
+        <div
+          class="absolute top-8 left-0 z-10 flex w-36 items-center gap-2.5 rounded-xl border border-neutral-200/90 bg-white p-2.5 shadow-xs"
+        >
+          <span
+            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[#0f766e]"
+          >
+            <ng-icon name="lucideUser" class="text-sm" />
+          </span>
+          <div class="flex-1 space-y-1.5">
+            <div class="h-1.5 w-14 rounded-full bg-[#111111]"></div>
+            <div class="h-1.5 w-11 rounded-full bg-neutral-300"></div>
+            <div class="h-1.5 w-8 rounded-full bg-neutral-200"></div>
+          </div>
+        </div>
+
+        <div
+          class="absolute top-8 right-0 z-10 flex w-36 items-center gap-2.5 rounded-xl border border-neutral-200/90 bg-white p-2.5 shadow-xs"
+        >
+          <span
+            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[#0f766e]"
+          >
+            <ng-icon name="lucideCheck" class="text-sm" />
+          </span>
+          <div class="flex-1 space-y-1.5">
+            <div class="h-1.5 w-12 rounded-full bg-[#111111]"></div>
+            <div class="h-1.5 w-14 rounded-full bg-[#0d9488]"></div>
+            <div class="h-1.5 w-9 rounded-full bg-neutral-200"></div>
+          </div>
+        </div>
+
+        <div
+          class="absolute bottom-8 left-0 z-10 flex w-36 items-center gap-2.5 rounded-xl border border-neutral-200/90 bg-white p-2.5 shadow-xs"
+        >
+          <span
+            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-[#111111]"
+          >
+            <ng-icon name="lucideFileText" class="text-sm" />
+          </span>
+          <div class="flex-1 space-y-1.5">
+            <div class="h-1.5 w-14 rounded-full bg-[#111111]"></div>
+            <div class="h-1.5 w-11 rounded-full bg-neutral-300"></div>
+            <div class="h-1.5 w-8 rounded-full bg-neutral-200"></div>
+          </div>
+        </div>
+
+        <div
+          class="absolute right-0 bottom-8 z-10 flex w-36 items-center gap-2.5 rounded-xl border border-neutral-200/90 bg-white p-2.5 shadow-xs"
+        >
+          <span
+            class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[#0f766e]"
+          >
+            <ng-icon name="lucideNetwork" class="text-sm" />
+          </span>
+          <div class="flex-1 space-y-1.5">
+            <div class="h-1.5 w-13 rounded-full bg-[#111111]"></div>
+            <div class="h-1.5 w-10 rounded-full bg-neutral-300"></div>
+            <div class="h-1.5 w-7 rounded-full bg-neutral-200"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 max-w-md text-center">
+        <h2 class="text-lg font-bold tracking-tight text-[#111111]">
+          Satu Workspace untuk Operasional Tim
+        </h2>
+        <p class="mt-2 text-xs leading-relaxed text-neutral-500">
+          Data karyawan terhubung rapi dalam satu sistem internal departemen.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
