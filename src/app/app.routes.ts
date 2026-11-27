@@ -29,17 +29,17 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'employees/:id',
-        loadComponent: () =>
-          import('./features/employees/employee-detail/employee-detail.component').then(
-            (m) => m.EmployeeDetailComponent,
-          ),
-      },
-      {
         path: 'employees/add',
         loadComponent: () =>
           import('./features/employees/employee-add/employee-add.component').then(
             (m) => m.EmployeeAddComponent,
+          ),
+      },
+      {
+        path: 'employees/:id',
+        loadComponent: () =>
+          import('./features/employees/employee-detail/employee-detail.component').then(
+            (m) => m.EmployeeDetailComponent,
           ),
       },
     ],

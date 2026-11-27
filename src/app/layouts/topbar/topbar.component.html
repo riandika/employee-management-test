@@ -1,1 +1,52 @@
-<p>topbar works!</p>
+<header class="border-b border-neutral-200 bg-[#F5F5F5]">
+  <nav class="mx-auto flex h-14 max-w-7xl items-center justify-between px-6 lg:px-8">
+    <a routerLink="/employees">
+      <div class="flex items-center gap-2.5">
+        <img src="/images/employee.png" alt="employee-logo" class="w-10 h-10" />
+        <div class="leading-tight">
+          <p class="text-[13px] font-bold tracking-tight text-[#111111]">Employee</p>
+          <p class="text-[11px] text-neutral-500">Management</p>
+        </div>
+      </div>
+    </a>
+
+    <div class="flex items-center justify-between gap-2 rounded-xl py-1.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <app-avatar-initials
+          [initials]="auth.currentUser()?.fullName ?? ''"
+          size="md"
+          tone="dark"
+        />
+        <div class="min-w-0">
+          <p class="truncate text-xs font-semibold text-[#111111]">
+            {{ auth.currentUser()?.fullName ?? '...' }}
+          </p>
+          <p class="truncate text-[11px] text-neutral-500">
+            {{ auth.currentUser()?.roleLabel ?? '...' }}
+          </p>
+        </div>
+      </div>
+      <hlm-popover sideOffset="5" align="start">
+        <button
+          type="button"
+          hlmPopoverTrigger
+          class="rounded-md p-1 text-neutral-400 transition hover:bg-neutral-100 hover:text-neutral-700"
+          aria-label="Menu akun"
+        >
+          <ng-icon name="lucideMoreVertical" class="text-sm" />
+        </button>
+        <hlm-popover-content class="w-auto" *hlmPopoverPortal="let ctx">
+            <button
+              type="button"
+              hlmBtn
+              variant="destructive"
+              (click)="logout()"
+            >
+              <ng-icon name="lucideLogOut" />
+              <span>Keluar</span>
+            </button>
+        </hlm-popover-content>
+      </hlm-popover>
+    </div>
+  </nav>
+</header>
