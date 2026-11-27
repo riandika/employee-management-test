@@ -1,14 +1,19 @@
 import { Routes } from '@angular/router';
+
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
+import { guestGuard } from './core/guards/guest.guard';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/login/login.component').then((m) => m.LoginComponent),
   },
   {
     path: '',
+    canActivate: [authGuard],
     component: MainLayoutComponent,
     children: [
       {
