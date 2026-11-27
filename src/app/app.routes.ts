@@ -1,3 +1,46 @@
 import { Routes } from '@angular/router';
+import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/auth/login/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: '',
+    component: MainLayoutComponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'employees',
+        pathMatch: 'full',
+      },
+      {
+        path: 'employees',
+        loadComponent: () =>
+          import('./features/employees/employee-list/employee-list.component').then(
+            (m) => m.EmployeeListComponent,
+          ),
+      },
+      {
+        path: 'employees/:id',
+        loadComponent: () =>
+          import('./features/employees/employee-detail/employee-detail.component').then(
+            (m) => m.EmployeeDetailComponent,
+          ),
+      },
+      {
+        path: 'employees/add',
+        loadComponent: () =>
+          import('./features/employees/employee-add/employee-add.component').then(
+            (m) => m.EmployeeAddComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: '**',
+    redirectTo: 'employees',
+  },
+];
