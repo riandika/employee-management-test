@@ -12,8 +12,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
   imports: [RouterLink, AvatarInitialsComponent, NgIcon, HlmPopoverImports, HlmButtonImports],
   providers: [
     provideIcons({
-      lucideMoreVertical: lucideMoreVertical,
-      lucideLogOut: lucideLogOut,
+      lucideMoreVertical,
+      lucideLogOut,
     }), 
   ],
   selector: 'app-topbar',
