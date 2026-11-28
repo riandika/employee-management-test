@@ -58,5 +58,111 @@
       <p class="mt-1.5 text-[11px] text-neutral-500">Scheduled leave</p>
     </div>
   </section>
-  
+
+  <section class="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+    <div hlmTableContainer>
+      <table hlmTable class="w-full text-left">
+        <thead hlmTHead>
+          <tr
+            hlmTr
+            class="border-b border-neutral-100 bg-neutral-50/70 text-[10px] font-semibold tracking-wider text-neutral-400 uppercase hover:bg-neutral-50/70"
+          >
+            <th hlmTh class="px-5 py-2.5 text-[10px] font-semibold text-neutral-400">
+              Employee
+            </th>
+            <th hlmTh class="px-4 py-2.5 text-[10px] font-semibold text-neutral-400">
+              Contact &amp; Birth Date
+            </th>
+            <th hlmTh class="px-4 py-2.5 text-[10px] font-semibold text-neutral-400">
+              Group &amp; Role
+            </th>
+            <th hlmTh class="px-4 py-2.5 text-[10px] font-semibold text-neutral-400">
+              Basic Salary
+            </th>
+            <th hlmTh class="px-4 py-2.5 text-[10px] font-semibold text-neutral-400">
+              Status
+            </th>
+            <th hlmTh class="px-5 py-2.5 text-right text-[10px] font-semibold text-neutral-400">
+              Action
+            </th>
+          </tr>
+        </thead>
+
+        <tbody hlmTBody class="divide-y divide-neutral-100 text-xs">
+          @for (employee of employeePage().items; track employee.id;) {
+            <tr hlmTr class="transition hover:bg-neutral-50/60">
+              <td hlmTd class="px-5 py-3.5">
+                <div class="flex items-center gap-3">
+                  <app-avatar-initials
+                    [initials]="employee.firstName + ' ' + employee.lastName"
+                    size="md"
+                    [tone]="employee.id % 2 === 0 ? 'dark' : 'light'"
+                  />
+                  <div>
+                    <p class="font-semibold text-[#111111]">
+                      {{ employee.firstName }} {{ employee.lastName }}
+                    </p>
+                    <p class="text-[11px] text-neutral-400">@{{ employee.username }}</p>
+                  </div>
+                </div>
+              </td>
+
+              <td hlmTd class="px-4 py-3.5">
+                <p class="font-medium text-[#111111]">{{ employee.email }}</p>
+                <p class="text-[11px] text-neutral-400 tabular-nums">
+                  {{ employee.birthDate | date: 'dd MMM yyyy' }}
+                </p>
+              </td>
+
+              <td hlmTd class="px-4 py-3.5">
+                <p class="font-medium text-[#111111]">{{ employee.group }}</p>
+                <p class="text-[11px] text-neutral-500">{{ employee.description }}</p>
+              </td>
+
+              <td hlmTd class="px-4 py-3.5 font-semibold text-[#111111] tabular-nums">
+                {{ employee.basicSalary | rupiah }}
+              </td>
+
+              <td hlmTd class="px-4 py-3.5">
+                <app-status-badge
+                  [variant]="getStatusVariant(employee.status)"
+                  [label]="employee.status"
+                />
+              </td>
+
+              <td hlmTd class="px-5 py-3.5 text-right">
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="text-neutral-500 hover:text-[#111111]"
+                  aria-label="Employee actions"
+                >
+                  <ng-icon name="lucideMoreHorizontal" class="text-sm" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr hlmTr>
+              <td hlmTd colspan="6" class="px-5 py-10 text-center text-xs text-neutral-400">
+                No employees found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <hlm-numbered-pagination
+      class="block border-t border-neutral-200 [&>div]:flex-wrap [&>div]:gap-3 lg:[&>div]:flex-nowrap [&>div]:justify-between [&>div]:px-5 [&>div]:py-3.5"
+      [currentPage]="currentPage()"
+      (currentPageChange)="currentPage.set($event)"
+      [itemsPerPage]="pageSize()"
+      (itemsPerPageChange)="onPageSizeChange($event)"
+      [totalItems]="employeePage().totalItems"
+      [pageSizes]="pageSizes"
+      totalItemsLabel="employees"
+    />
+  </section>
 </div>
