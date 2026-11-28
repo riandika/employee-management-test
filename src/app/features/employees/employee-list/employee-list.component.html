@@ -9,6 +9,7 @@
       hlmBtn
       variant="default"
       routerLink="/employees/add"
+      queryParamsHandling="preserve"
       class="bg-[#111111] text-xs font-medium hover:bg-neutral-800"
     >
       <ng-icon name="lucidePlus" class="text-xs" />
@@ -260,10 +261,37 @@
                   variant="ghost"
                   size="icon-sm"
                   class="text-neutral-500 hover:text-[#111111]"
+                  align="end"
+                  [hlmDropdownMenuTrigger]="actionMenu"
                   aria-label="Employee actions"
                 >
                   <ng-icon name="lucideMoreHorizontal" class="text-sm" />
                 </button>
+
+                <ng-template #actionMenu>
+                  <hlm-dropdown-menu class="w-40">
+                    <hlm-dropdown-menu-group>
+                      <button class="hover:cursor-pointer" hlmDropdownMenuItem (triggered)="viewDetail(employee)">
+                        <ng-icon name="lucideEye" />
+                        <span>Detail</span>
+                      </button>
+                      <button class="hover:cursor-pointer" hlmDropdownMenuItem (triggered)="editEmployee(employee)">
+                        <ng-icon name="lucidePencil" />
+                        <span>Edit</span>
+                      </button>
+                    </hlm-dropdown-menu-group>
+                    <hlm-dropdown-menu-separator />
+                    <button
+                      class="hover:cursor-pointer" 
+                      hlmDropdownMenuItem
+                      variant="destructive"
+                      (triggered)="openDeleteDialog(employee)"
+                    >
+                      <ng-icon name="lucideTrash2" />
+                      <span>Delete</span>
+                    </button>
+                  </hlm-dropdown-menu>
+                </ng-template>
               </td>
             </tr>
           } @empty {
@@ -288,4 +316,36 @@
       totalItemsLabel="employees"
     />
   </section>
+
+  <hlm-alert-dialog
+    [state]="deleteTarget() ? 'open' : 'closed'"
+    (closed)="closeDeleteDialog()"
+    [hasBackdrop]="true"
+    [closeOnOutsidePointerEvents]="true"
+  >
+    <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+      <hlm-alert-dialog-header>
+        <h2 hlmAlertDialogTitle>Delete Employee</h2>
+        @if (deleteTarget(); as target) {
+          <p hlmAlertDialogDescription>
+            Are you sure you want to delete
+            <span class="font-semibold text-[#111111]">
+              {{ target.firstName }} {{ target.lastName }}
+            </span>
+            (@{{ target.username }})? This action cannot be undone.
+          </p>
+        }
+      </hlm-alert-dialog-header>
+      <hlm-alert-dialog-footer>
+        <button hlmAlertDialogCancel (click)="ctx.close()">Cancel</button>
+        <button
+          hlmAlertDialogAction
+          variant="destructive"
+          (click)="confirmDelete()"
+        >
+          Delete
+        </button>
+      </hlm-alert-dialog-footer>
+    </hlm-alert-dialog-content>
+  </hlm-alert-dialog>
 </div>

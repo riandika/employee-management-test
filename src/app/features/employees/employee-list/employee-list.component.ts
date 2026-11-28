@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,18 +8,25 @@ import {
   lucideArrowDown,
   lucideArrowUp,
   lucideArrowUpDown,
+  lucideEye,
   lucideMoreHorizontal,
+  lucidePencil,
   lucidePlus,
   lucideRotateCcw,
   lucideSearch,
+  lucideTrash2,
 } from '@ng-icons/lucide';
+import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPaginationImports } from '@spartan-ng/helm/pagination';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
 import {
+  Employee,
   EmployeeSortField,
   SortDirection,
 } from '../../../core/models/employee.models';
@@ -50,7 +57,9 @@ const SORTABLE_FIELDS: readonly EmployeeSortField[] = [
     FormsModule,
     RouterLink,
     NgIcon,
+    HlmAlertDialogImports,
     HlmButtonImports,
+    HlmDropdownMenuImports,
     HlmInputImports,
     HlmSelectImports,
     HlmTableImports,
@@ -68,6 +77,9 @@ const SORTABLE_FIELDS: readonly EmployeeSortField[] = [
       lucideArrowUpDown,
       lucideArrowUp,
       lucideArrowDown,
+      lucideEye,
+      lucidePencil,
+      lucideTrash2,
     }),
   ],
   selector: 'app-employee-list',
@@ -84,6 +96,7 @@ export class EmployeeListComponent {
 
   protected readonly pageSizes = [10, 20, 50, 100];
   protected readonly groups = EMPLOYEE_GROUPS;
+  protected readonly deleteTarget = signal<Employee | null>(null);
 
   protected readonly usernameFilter = computed(
     () => this.queryParams().get('username') ?? ''
@@ -239,6 +252,43 @@ export class EmployeeListComponent {
       status: null,
       page: null,
     });
+  }
+
+  protected viewDetail(employee: Employee): void {
+    this.router.navigate(['/employees', employee.id], {
+      queryParamsHandling: 'preserve',
+    });
+  }
+
+  protected editEmployee(employee: Employee): void {
+    toast.warning('Edit Employee', {
+      description: `Opening edit form for ${employee.firstName} ${employee.lastName} (@${employee.username}).`,
+    });
+    this.router.navigate(['/employees', employee.id, 'edit'], {
+      queryParamsHandling: 'preserve',
+    });
+  }
+
+  protected openDeleteDialog(employee: Employee): void {
+    this.deleteTarget.set(employee);
+  }
+
+  protected closeDeleteDialog(): void {
+    this.deleteTarget.set(null);
+  }
+
+  protected confirmDelete(): void {
+    const target = this.deleteTarget();
+    if (!target) return;
+
+    const deleted = this.employeeService.deleteEmployee(target.id);
+    this.deleteTarget.set(null);
+
+    if (deleted) {
+      toast.error('Employee Deleted', {
+        description: `${target.firstName} ${target.lastName} (@${target.username}) has been deleted.`,
+      });
+    }
   }
 
   protected getStatusVariant(status: string): BadgeVariant {
