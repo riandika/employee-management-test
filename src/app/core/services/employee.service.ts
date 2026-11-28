@@ -226,9 +226,14 @@ export class EmployeeService {
           key as keyof Employee
         ];
 
-        return String(employeeValue)
-          .toLowerCase()
-          .includes(value.trim().toLowerCase());
+        const normalizedFilter = value.trim().toLowerCase();
+        const normalizedValue = String(employeeValue).toLowerCase();
+
+        if (key === 'status' || key === 'group') {
+          return normalizedValue === normalizedFilter;
+        }
+
+        return normalizedValue.includes(normalizedFilter);
       });
     });
 

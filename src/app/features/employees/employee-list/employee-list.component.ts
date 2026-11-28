@@ -1,12 +1,28 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePlus } from '@ng-icons/lucide';
+import {
+  lucideArrowDown,
+  lucideArrowUp,
+  lucideArrowUpDown,
+  lucideMoreHorizontal,
+  lucidePlus,
+  lucideRotateCcw,
+  lucideSearch,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPaginationImports } from '@spartan-ng/helm/pagination';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 
+import {
+  EmployeeSortField,
+  SortDirection,
+} from '../../../core/models/employee.models';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { AvatarInitialsComponent } from '../../../shared/components/avatar-initials/avatar-initials.component';
 import {
@@ -14,13 +30,29 @@ import {
   StatusBadgeComponent,
 } from '../../../shared/components/status-badge/status-badge.component';
 import { RupiahPipe } from '../../../shared/pipes/rupiah.pipe';
+import { EMPLOYEE_GROUPS } from '../__data/employee.mock';
+
+const SORTABLE_FIELDS: readonly EmployeeSortField[] = [
+  'username',
+  'firstName',
+  'lastName',
+  'email',
+  'birthDate',
+  'basicSalary',
+  'status',
+  'group',
+  'description',
+];
 
 @Component({
   imports: [
     DatePipe,
+    FormsModule,
     RouterLink,
     NgIcon,
     HlmButtonImports,
+    HlmInputImports,
+    HlmSelectImports,
     HlmTableImports,
     HlmPaginationImports,
     AvatarInitialsComponent,
@@ -31,6 +63,11 @@ import { RupiahPipe } from '../../../shared/pipes/rupiah.pipe';
     provideIcons({
       lucidePlus,
       lucideMoreHorizontal,
+      lucideSearch,
+      lucideRotateCcw,
+      lucideArrowUpDown,
+      lucideArrowUp,
+      lucideArrowDown,
     }),
   ],
   selector: 'app-employee-list',
@@ -38,10 +75,55 @@ import { RupiahPipe } from '../../../shared/pipes/rupiah.pipe';
 })
 export class EmployeeListComponent {
   private readonly employeeService = inject(EmployeeService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
-  protected readonly currentPage = signal(1);
-  protected readonly pageSize = signal(10);
+  private readonly queryParams = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
+
   protected readonly pageSizes = [10, 20, 50, 100];
+  protected readonly groups = EMPLOYEE_GROUPS;
+
+  protected readonly usernameFilter = computed(
+    () => this.queryParams().get('username') ?? ''
+  );
+  protected readonly emailFilter = computed(
+    () => this.queryParams().get('email') ?? ''
+  );
+  protected readonly groupFilter = computed(
+    () => this.queryParams().get('group') ?? ''
+  );
+  protected readonly statusFilter = computed(
+    () => this.queryParams().get('status') ?? ''
+  );
+
+  protected readonly sortBy = computed<EmployeeSortField>(() => {
+    const raw = this.queryParams().get('sortBy') as EmployeeSortField | null;
+    return raw && SORTABLE_FIELDS.includes(raw) ? raw : 'username';
+  });
+
+  protected readonly sortDirection = computed<SortDirection>(() =>
+    this.queryParams().get('sortDir') === 'desc' ? 'desc' : 'asc'
+  );
+
+  protected readonly currentPage = computed(() => {
+    const page = Number(this.queryParams().get('page'));
+    return Number.isInteger(page) && page > 0 ? page : 1;
+  });
+
+  protected readonly pageSize = computed(() => {
+    const size = Number(this.queryParams().get('pageSize'));
+    return this.pageSizes.includes(size) ? size : 10;
+  });
+
+  protected readonly hasActiveFilters = computed(
+    () =>
+      Boolean(this.usernameFilter().trim()) ||
+      Boolean(this.emailFilter().trim()) ||
+      Boolean(this.groupFilter()) ||
+      Boolean(this.statusFilter())
+  );
 
   protected readonly stats = computed(() => {
     const employees = this.employeeService.employees();
@@ -64,16 +146,81 @@ export class EmployeeListComponent {
     };
   });
 
+  protected readonly tabs = computed(() => [
+    { key: '', label: 'All', count: this.stats().total },
+    { key: 'Active', label: 'Active', count: this.stats().active },
+    { key: 'Inactive', label: 'Inactive', count: this.stats().inactive },
+    { key: 'On Leave', label: 'On Leave', count: this.stats().onLeave },
+  ]);
+
   protected readonly employeePage = computed(() =>
     this.employeeService.getEmployeePage({
+      filters: {
+        username: this.usernameFilter(),
+        email: this.emailFilter(),
+        group: this.groupFilter(),
+        status: this.statusFilter(),
+      },
+      sortBy: this.sortBy(),
+      sortDirection: this.sortDirection(),
       page: this.currentPage(),
       pageSize: this.pageSize(),
     })
   );
 
+  protected onUsernameSearch(value: string): void {
+    this.updateQueryParams({ username: value || null, page: null });
+  }
+
+  protected onEmailSearch(value: string): void {
+    this.updateQueryParams({ email: value || null, page: null });
+  }
+
+  protected onGroupChange(value: string | null | undefined): void {
+    const group = !value || value === 'ALL Groups' ? null : value;
+    this.updateQueryParams({ group, page: null });
+  }
+
+  protected onStatusTabChange(status: string): void {
+    this.updateQueryParams({ status: status || null, page: null });
+  }
+
+  protected toggleSort(field: EmployeeSortField): void {
+    const isSameField = this.sortBy() === field;
+    const nextDirection: SortDirection =
+      isSameField && this.sortDirection() === 'asc' ? 'desc' : 'asc';
+
+    this.updateQueryParams({
+      sortBy: field === 'username' && nextDirection === 'asc' ? null : field,
+      sortDir: nextDirection === 'asc' ? null : nextDirection,
+      page: null,
+    });
+  }
+
+  protected getSortIcon(field: EmployeeSortField): string {
+    if (this.sortBy() !== field) return 'lucideArrowUpDown';
+    return this.sortDirection() === 'asc' ? 'lucideArrowUp' : 'lucideArrowDown';
+  }
+
+  protected onPageChange(page: number): void {
+    this.updateQueryParams({ page: page > 1 ? page : null });
+  }
+
   protected onPageSizeChange(size: number): void {
-    this.pageSize.set(size);
-    this.currentPage.set(1);
+    this.updateQueryParams({
+      pageSize: size !== 10 ? size : null,
+      page: null,
+    });
+  }
+
+  protected resetFilters(): void {
+    this.updateQueryParams({
+      username: null,
+      email: null,
+      group: null,
+      status: null,
+      page: null,
+    });
   }
 
   protected getStatusVariant(status: string): BadgeVariant {
@@ -87,5 +234,16 @@ export class EmployeeListComponent {
       default:
         return 'neutral';
     }
+  }
+
+  private updateQueryParams(
+    params: Record<string, string | number | null>
+  ): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: params,
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 }

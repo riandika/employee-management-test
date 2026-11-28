@@ -60,6 +60,89 @@
   </section>
 
   <section class="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+    <div class="flex flex-col gap-3 border-b border-neutral-200 px-5 py-3.5 xl:flex-row xl:items-center xl:justify-between">
+      <div class="flex flex-wrap items-center gap-5 text-xs">
+        @for (tab of tabs(); track tab.key) {
+          <button
+            type="button"
+            class="border-b-2 pb-1.5 font-medium transition xl:-mb-3.5 xl:pb-3.5"
+            [class]="
+              statusFilter() === tab.key
+                ? 'border-[#111111] font-semibold text-[#111111]'
+                : 'border-transparent text-neutral-500 hover:text-[#111111]'
+            "
+            (click)="onStatusTabChange(tab.key)"
+          >
+            {{ tab.label }} ({{ tab.count }})
+          </button>
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative w-full sm:w-44">
+          <ng-icon
+            name="lucideSearch"
+            class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-xs text-neutral-400"
+          />
+          <input
+            hlmInput
+            type="text"
+            placeholder="Search username..."
+            class="h-8 pl-8 text-xs"
+            [ngModel]="usernameFilter()"
+            (ngModelChange)="onUsernameSearch($event)"
+          />
+        </div>
+
+        <div class="relative w-full sm:w-48">
+          <ng-icon
+            name="lucideSearch"
+            class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-xs text-neutral-400"
+          />
+          <input
+            hlmInput
+            type="text"
+            placeholder="Search email..."
+            class="h-8 pl-8 text-xs"
+            [ngModel]="emailFilter()"
+            (ngModelChange)="onEmailSearch($event)"
+          />
+        </div>
+
+        <hlm-select
+          class="w-full sm:w-44"
+          [value]="groupFilter() || 'ALL Groups'"
+          (valueChange)="onGroupChange($event)"
+        >
+          <hlm-select-trigger class="h-8 w-full text-xs">
+            <hlm-select-value placeholder="All Groups" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              <hlm-select-item value="ALL Groups">All Groups</hlm-select-item>
+              @for (group of groups; track group) {
+                <hlm-select-item [value]="group">{{ group }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+
+        @if (hasActiveFilters()) {
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 gap-1.5 text-xs"
+            (click)="resetFilters()"
+          >
+            <ng-icon name="lucideRotateCcw" class="text-xs" />
+            Reset
+          </button>
+        }
+      </div>
+    </div>
+
     <div hlmTableContainer>
       <table hlmTable class="w-full text-left">
         <thead hlmTHead>
@@ -68,19 +151,59 @@
             class="border-b border-neutral-100 bg-neutral-50/70 text-[10px] font-semibold tracking-wider text-neutral-400 uppercase hover:bg-neutral-50/70"
           >
             <th hlmTh class="px-5 py-2.5 text-[10px] font-semibold text-neutral-400">
-              Employee
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 uppercase transition hover:text-[#111111]"
+                [class.text-[#111111]]="sortBy() === 'firstName'"
+                (click)="toggleSort('firstName')"
+              >
+                <span>Employee</span>
+                <ng-icon [name]="getSortIcon('firstName')" class="text-xs" />
+              </button>
             </th>
             <th hlmTh class="px-4 py-2.5 text-[10px] font-semibold text-neutral-400">
-              Contact &amp; Birth Date
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 uppercase transition hover:text-[#111111]"
+                [class.text-[#111111]]="sortBy() === 'email'"
+                (click)="toggleSort('email')"
+              >
+                <span>Contact &amp; Birth Date</span>
+                <ng-icon [name]="getSortIcon('email')" class="text-xs" />
+              </button>
             </th>
             <th hlmTh class="px-4 py-2.5 text-[10px] font-semibold text-neutral-400">
-              Group &amp; Role
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 uppercase transition hover:text-[#111111]"
+                [class.text-[#111111]]="sortBy() === 'group'"
+                (click)="toggleSort('group')"
+              >
+                <span>Group &amp; Role</span>
+                <ng-icon [name]="getSortIcon('group')" class="text-xs" />
+              </button>
             </th>
             <th hlmTh class="px-4 py-2.5 text-[10px] font-semibold text-neutral-400">
-              Basic Salary
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 uppercase transition hover:text-[#111111]"
+                [class.text-[#111111]]="sortBy() === 'basicSalary'"
+                (click)="toggleSort('basicSalary')"
+              >
+                <span>Basic Salary</span>
+                <ng-icon [name]="getSortIcon('basicSalary')" class="text-xs" />
+              </button>
             </th>
             <th hlmTh class="px-4 py-2.5 text-[10px] font-semibold text-neutral-400">
-              Status
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 uppercase transition hover:text-[#111111]"
+                [class.text-[#111111]]="sortBy() === 'status'"
+                (click)="toggleSort('status')"
+              >
+                <span>Status</span>
+                <ng-icon [name]="getSortIcon('status')" class="text-xs" />
+              </button>
             </th>
             <th hlmTh class="px-5 py-2.5 text-right text-[10px] font-semibold text-neutral-400">
               Action
@@ -89,7 +212,7 @@
         </thead>
 
         <tbody hlmTBody class="divide-y divide-neutral-100 text-xs">
-          @for (employee of employeePage().items; track employee.id;) {
+          @for (employee of employeePage().items; track employee.id) {
             <tr hlmTr class="transition hover:bg-neutral-50/60">
               <td hlmTd class="px-5 py-3.5">
                 <div class="flex items-center gap-3">
@@ -146,7 +269,7 @@
           } @empty {
             <tr hlmTr>
               <td hlmTd colspan="6" class="px-5 py-10 text-center text-xs text-neutral-400">
-                No employees found.
+                No employees found matching your filters.
               </td>
             </tr>
           }
@@ -155,9 +278,9 @@
     </div>
 
     <hlm-numbered-pagination
-      class="block border-t border-neutral-200 [&>div]:flex-wrap [&>div]:gap-3 lg:[&>div]:flex-nowrap [&>div]:justify-between [&>div]:px-5 [&>div]:py-3.5"
-      [currentPage]="currentPage()"
-      (currentPageChange)="currentPage.set($event)"
+      class="block border-t border-neutral-200 [&>div]:flex-wrap [&>div]:justify-between [&>div]:gap-3 [&>div]:px-5 [&>div]:py-3.5 lg:[&>div]:flex-nowrap"
+      [currentPage]="employeePage().currentPage"
+      (currentPageChange)="onPageChange($event)"
       [itemsPerPage]="pageSize()"
       (itemsPerPageChange)="onPageSizeChange($event)"
       [totalItems]="employeePage().totalItems"
