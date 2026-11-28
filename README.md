@@ -1,59 +1,64 @@
-# EmployeeManagement
+# Employee Management Backoffice System
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
+Sistem manajemen data karyawan berbasis Angular v22 modern dengan Spartan NG UI, Tailwind CSS v4, dan Vitest.
 
-## Development server
+---
 
-To start a local development server, run:
+## 💻 Environment & Prerequisites
 
-```bash
-ng serve
-```
+Sebelum menjalankan aplikasi, pastikan environment komputer Anda memenuhi spesifikasi berikut:
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+| Tool | Versi Rekomendasi |
+| :--- | :--- |
+| **Node.js** | `>= 20.13.0` (Direkomendasikan v22 LTS) |
+| **NPM** | `>= 10.x` / `11.x` |
+| **Angular CLI** | `^22.1.8` |
+| **Browser** | Google Chrome / Mozilla Firefox / Safari / Microsoft Edge terbaru |
 
-## Code scaffolding
+---
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## 🚀 Cara Menjalankan Aplikasi
 
-```bash
-ng generate component component-name
-```
+1. **Clone repository:**
+    ```bash
+    git clone <url-repository>
+    cd employee-management
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+2. Install dependencies:
+npm install
 
-```bash
-ng generate --help
-```
+3. Jalankan development server:
+npm start
+# atau: ng serve
+Buka browser dan akses: http://localhost:4200/
+──────
+🔐 Akun Login Default
 
-## Building
+Aplikasi dilindungi oleh Auth Guard. Gunakan kredensial berikut untuk masuk:
 
-To build the project run:
+• Username: riandika.pratama
+• Password: admin@2026
 
-```bash
-ng build
-```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+──────
+🧪 Menjalankan Unit Test
 
-## Running unit tests
+Proyek ini menggunakan Vitest untuk pengujian unit:
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+npm test
+# atau jalankan single-run:
+npm test -- --watch=false
+──────
+📦 Build Production
 
-```bash
-ng test
-```
+npm run build
 
-## Running end-to-end tests
+Hasil build akan tersimpan di direktori dist/.
+──────
+✨ Fitur Utama
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+• Autentikasi & Guard: Proteksi route dengan session state di LocalStorage.
+• Employee List: Multi-parameter search (aturan AND), 3-state sorting (Ascending -> Descending -> Default/Unsorted), pagination dengan selector page size.
+• State Preservation: Parameter pencarian, filter, sort, dan pagination tidak hilang saat kembali dari Detail/Add/Edit.
+• Add / Edit Employee: Reactive Forms dengan validasi lengkap (wajib isi, email valid, birth date <= hari ini, basic salary positif, searchable group dropdown, distinct status).
+• Detail Employee: Tampilan detail terstruktur dengan format mata uang Rupiah (Rp. xx.xxx,xx).

@@ -12,6 +12,14 @@ describe('EmployeeListComponent', () => {
   beforeEach(async () => {
     localStorage.clear();
 
+    if (typeof globalThis.ResizeObserver === 'undefined') {
+      globalThis.ResizeObserver = class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      };
+    }
+
     await TestBed.configureTestingModule({
       imports: [EmployeeListComponent],
       providers: [provideRouter([])],

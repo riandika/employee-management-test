@@ -12,6 +12,16 @@ describe('EmployeeDetailComponent', () => {
   let router: Router;
   let employeeService: EmployeeService;
 
+  beforeAll(() => {
+    if (typeof globalThis.ResizeObserver === 'undefined') {
+      globalThis.ResizeObserver = class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      };
+    }
+  });
+
   const setup = async (id: string) => {
     localStorage.clear();
 

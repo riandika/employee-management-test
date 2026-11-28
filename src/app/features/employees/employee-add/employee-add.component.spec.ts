@@ -12,6 +12,16 @@ describe('EmployeeAddComponent', () => {
   let employeeService: EmployeeService;
   let router: Router;
 
+  beforeAll(() => {
+    if (typeof globalThis.ResizeObserver === 'undefined') {
+      globalThis.ResizeObserver = class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      };
+    }
+  });
+
   const setup = async (id?: string) => {
     localStorage.clear();
     const params = id ? { id } : {};
