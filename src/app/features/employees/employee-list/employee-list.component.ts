@@ -285,7 +285,8 @@ export class EmployeeListComponent {
     this.deleteTarget.set(null);
 
     if (deleted) {
-      toast.error('Employee Deleted', {
+      toast.success('Employee Deleted', {
+        class: 'bg-[var(--error-bg)]! border-[var(--error-border)]! text-[var(--error-text)]!',
         description: `${target.firstName} ${target.lastName} (@${target.username}) has been deleted.`,
       });
     }
