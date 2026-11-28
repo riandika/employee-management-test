@@ -46,8 +46,8 @@ export interface EmployeeListParams {
   filters?: EmployeeFilters;
   page?: number;
   pageSize?: number;
-  sortBy?: EmployeeSortField;
-  sortDirection?: SortDirection;
+  sortBy?: EmployeeSortField | null;
+  sortDirection?: SortDirection | null;
 }
 
 export interface EmployeePage {

@@ -98,14 +98,15 @@ export class EmployeeListComponent {
     () => this.queryParams().get('status') ?? ''
   );
 
-  protected readonly sortBy = computed<EmployeeSortField>(() => {
+  protected readonly sortBy = computed<EmployeeSortField | null>(() => {
     const raw = this.queryParams().get('sortBy') as EmployeeSortField | null;
-    return raw && SORTABLE_FIELDS.includes(raw) ? raw : 'username';
+    return raw && SORTABLE_FIELDS.includes(raw) ? raw : null;
   });
 
-  protected readonly sortDirection = computed<SortDirection>(() =>
-    this.queryParams().get('sortDir') === 'desc' ? 'desc' : 'asc'
-  );
+  protected readonly sortDirection = computed<SortDirection | null>(() => {
+    if (!this.sortBy()) return null;
+    return this.queryParams().get('sortDir') === 'desc' ? 'desc' : 'asc';
+  });
 
   protected readonly currentPage = computed(() => {
     const page = Number(this.queryParams().get('page'));
@@ -186,13 +187,30 @@ export class EmployeeListComponent {
   }
 
   protected toggleSort(field: EmployeeSortField): void {
-    const isSameField = this.sortBy() === field;
-    const nextDirection: SortDirection =
-      isSameField && this.sortDirection() === 'asc' ? 'desc' : 'asc';
+    const currentField = this.sortBy();
+    const currentDirection = this.sortDirection();
+
+    if (currentField !== field) {
+      this.updateQueryParams({
+        sortBy: field,
+        sortDir: 'asc',
+        page: null,
+      });
+      return;
+    }
+
+    if (currentDirection === 'asc') {
+      this.updateQueryParams({
+        sortBy: field,
+        sortDir: 'desc',
+        page: null,
+      });
+      return;
+    }
 
     this.updateQueryParams({
-      sortBy: field === 'username' && nextDirection === 'asc' ? null : field,
-      sortDir: nextDirection === 'asc' ? null : nextDirection,
+      sortBy: null,
+      sortDir: null,
       page: null,
     });
   }

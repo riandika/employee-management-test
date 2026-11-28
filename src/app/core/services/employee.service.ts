@@ -213,7 +213,7 @@ export class EmployeeService {
       filters = {},
       page = 1,
       pageSize = 10,
-      sortBy = 'username',
+      sortBy = null,
       sortDirection = 'asc',
     } = params;
 
@@ -238,29 +238,33 @@ export class EmployeeService {
     });
 
     // Step 2: Sorting
-    result = [...result].sort((a, b) => {
-      const valueA = a[sortBy];
-      const valueB = b[sortBy];
+    if (sortBy) {
+      const direction = sortDirection === 'desc' ? 'desc' : 'asc';
 
-      let comparison = 0;
+      result = [...result].sort((a, b) => {
+        const valueA = a[sortBy];
+        const valueB = b[sortBy];
 
-      if (
-        typeof valueA === 'number' &&
-        typeof valueB === 'number'
-      ) {
-        comparison = valueA - valueB;
-      } else {
-        comparison = String(valueA).localeCompare(
-          String(valueB),
-          undefined,
-          { numeric: true, sensitivity: 'base' }
-        );
-      }
+        let comparison = 0;
 
-      return sortDirection === 'asc'
-        ? comparison
-        : -comparison;
-    });
+        if (
+          typeof valueA === 'number' &&
+          typeof valueB === 'number'
+        ) {
+          comparison = valueA - valueB;
+        } else {
+          comparison = String(valueA).localeCompare(
+            String(valueB),
+            undefined,
+            { numeric: true, sensitivity: 'base' }
+          );
+        }
+
+        return direction === 'asc'
+          ? comparison
+          : -comparison;
+      });
+    }
 
     // Step 3: Pagination
     const safePageSize =
