@@ -55,6 +55,8 @@ const EMPLOYEE_STATUSES = [
   'On Leave'
 ];
 
+export const EMPLOYEE_STATUS_OPTIONS = Array.from(new Set(EMPLOYEE_STATUSES));
+
 const generateBirthDate = (index: number): string => {
   const year = 1985 + (index % 17);
   const month = (index % 12) + 1;

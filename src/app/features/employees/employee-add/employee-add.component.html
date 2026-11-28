@@ -1,1 +1,325 @@
-<p>employee-add works!</p>
+<div class="mx-auto max-w-4xl space-y-5">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-1.5 text-sm">
+      <a
+        routerLink="/employees"
+        queryParamsHandling="preserve"
+        class="inline-flex items-center gap-1.5 text-neutral-400 transition hover:text-[#111111]"
+      >
+        <ng-icon name="lucideArrowLeft" class="text-xs" />
+        <span>Employees</span>
+      </a>
+      <span class="text-neutral-300">/</span>
+      <h1 class="font-semibold text-[#111111]">
+        {{ isEditMode() ? 'Edit Employee' : 'Add Employee' }}
+      </h1>
+    </div>
+  </header>
+
+  @if (isEditMode() && !editingEmployee()) {
+    <section class="rounded-xl border border-neutral-200 bg-white px-6 py-12 text-center">
+      <div class="mx-auto flex size-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
+        <ng-icon name="lucideUserX" class="text-lg" />
+      </div>
+      <h2 class="mt-3 text-sm font-semibold text-[#111111]">Employee Not Found</h2>
+      <p class="mt-1 text-xs text-neutral-500">
+        The employee record you are trying to edit could not be found.
+      </p>
+      <div class="mt-5">
+        <button
+          hlmBtn
+          type="button"
+          class="h-9 bg-[#111111] px-6 text-xs font-medium text-white hover:bg-neutral-800"
+          (click)="cancel()"
+        >
+          Back to Employees
+        </button>
+      </div>
+    </section>
+  } @else {
+    <form
+      class="overflow-hidden rounded-xl border border-neutral-200 bg-white"
+      [formGroup]="employeeForm"
+      (ngSubmit)="submitForm()"
+      novalidate
+    >
+      <div class="border-b border-neutral-200 bg-neutral-50/70 px-6 py-4">
+        <h2 class="text-sm font-semibold text-[#111111]">
+          {{ isEditMode() ? 'Update Employee Information' : 'Create New Employee' }}
+        </h2>
+        <p class="mt-0.5 text-xs text-neutral-500">
+          All fields marked with <span class="text-rose-500">*</span> are mandatory.
+        </p>
+      </div>
+
+      <div class="space-y-6 p-6">
+        <div>
+          <p class="mb-3.5 text-[10px] font-semibold tracking-wider text-neutral-400 uppercase">
+            Personal &amp; Account Information
+          </p>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-firstName" class="text-xs font-medium text-[#111111]">
+                First Name <span class="text-rose-500">*</span>
+              </label>
+              <input
+                hlmInput
+                id="emp-firstName"
+                type="text"
+                placeholder="e.g. Andi"
+                formControlName="firstName"
+                [attr.aria-invalid]="isInvalid('firstName')"
+                class="h-10 border-neutral-200 bg-white px-3 text-sm focus-visible:border-[#111111] focus-visible:ring-0"
+              />
+              @if (isInvalid('firstName')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('firstName') }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-lastName" class="text-xs font-medium text-[#111111]">
+                Last Name <span class="text-rose-500">*</span>
+              </label>
+              <input
+                hlmInput
+                id="emp-lastName"
+                type="text"
+                placeholder="e.g. Pratama"
+                formControlName="lastName"
+                [attr.aria-invalid]="isInvalid('lastName')"
+                class="h-10 border-neutral-200 bg-white px-3 text-sm focus-visible:border-[#111111] focus-visible:ring-0"
+              />
+              @if (isInvalid('lastName')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('lastName') }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-username" class="text-xs font-medium text-[#111111]">
+                Username <span class="text-rose-500">*</span>
+              </label>
+              <input
+                hlmInput
+                id="emp-username"
+                type="text"
+                placeholder="e.g. andi.pratama"
+                formControlName="username"
+                [attr.aria-invalid]="isInvalid('username')"
+                class="h-10 border-neutral-200 bg-white px-3 text-sm focus-visible:border-[#111111] focus-visible:ring-0"
+              />
+              @if (isInvalid('username')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('username') }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-email" class="text-xs font-medium text-[#111111]">
+                Email Address <span class="text-rose-500">*</span>
+              </label>
+              <input
+                hlmInput
+                id="emp-email"
+                type="email"
+                placeholder="e.g. andi.pratama@example.com"
+                formControlName="email"
+                [attr.aria-invalid]="isInvalid('email')"
+                class="h-10 border-neutral-200 bg-white px-3 text-sm focus-visible:border-[#111111] focus-visible:ring-0"
+              />
+              @if (isInvalid('email')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('email') }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-birthDate" class="text-xs font-medium text-[#111111]">
+                Birth Date <span class="text-rose-500">*</span>
+              </label>
+              <input
+                hlmInput
+                id="emp-birthDate"
+                type="date"
+                [max]="maxBirthDate"
+                formControlName="birthDate"
+                [attr.aria-invalid]="isInvalid('birthDate')"
+                class="h-10 border-neutral-200 bg-white px-3 text-sm tabular-nums focus-visible:border-[#111111] focus-visible:ring-0"
+              />
+              @if (isInvalid('birthDate')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('birthDate') }}</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-neutral-200 pt-5">
+          <p class="mb-3.5 text-[10px] font-semibold tracking-wider text-neutral-400 uppercase">
+            Employment &amp; Compensation
+          </p>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-group" class="text-xs font-medium text-[#111111]">
+                Group <span class="text-rose-500">*</span>
+              </label>
+
+              <hlm-popover
+                class="block"
+                sideOffset="6"
+                align="start"
+                (closed)="onGroupPopoverClosed()"
+              >
+                <button
+                  hlmPopoverTrigger
+                  id="emp-group"
+                  type="button"
+                  [attr.aria-invalid]="isInvalid('group')"
+                  class="flex h-10 w-full items-center justify-between rounded-lg border border-neutral-200 bg-white px-3 text-sm transition outline-none focus-visible:border-[#111111] aria-invalid:border-destructive"
+                  [class.text-muted-foreground]="!employeeForm.controls.group.value"
+                  [class.text-[#111111]]="!!employeeForm.controls.group.value"
+                >
+                  <span class="truncate">
+                    {{ employeeForm.controls.group.value || 'Select a group...' }}
+                  </span>
+                  <ng-icon name="lucideChevronDown" class="text-sm text-neutral-400" />
+                </button>
+
+                <hlm-popover-content class="w-72 p-2" *hlmPopoverPortal="let ctx">
+                  <div class="space-y-2">
+                    <div class="relative">
+                      <ng-icon
+                        name="lucideSearch"
+                        class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-xs text-neutral-400"
+                      />
+                      <input
+                        hlmInput
+                        type="text"
+                        placeholder="Search group..."
+                        class="h-8 pl-8 text-xs"
+                        [ngModel]="groupSearch()"
+                        (ngModelChange)="groupSearch.set($event)"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                    </div>
+
+                    <div class="max-h-52 space-y-0.5 overflow-y-auto">
+                      @for (group of filteredGroups(); track group) {
+                        <button
+                          type="button"
+                          class="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs transition hover:bg-neutral-100"
+                          [class.bg-neutral-100]="employeeForm.controls.group.value === group"
+                          [class.font-semibold]="employeeForm.controls.group.value === group"
+                          (click)="selectGroup(group, ctx.close)"
+                        >
+                          <span>{{ group }}</span>
+                          @if (employeeForm.controls.group.value === group) {
+                            <ng-icon name="lucideCheck" class="text-xs text-[#111111]" />
+                          }
+                        </button>
+                      } @empty {
+                        <p class="px-2.5 py-3 text-center text-xs text-neutral-400">
+                          No group found.
+                        </p>
+                      }
+                    </div>
+                  </div>
+                </hlm-popover-content>
+              </hlm-popover>
+
+              @if (isInvalid('group')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('group') }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-status" class="text-xs font-medium text-[#111111]">
+                Status <span class="text-rose-500">*</span>
+              </label>
+
+              <hlm-select
+                class="w-full"
+                formControlName="status"
+                [attr.aria-invalid]="isInvalid('status')"
+              >
+                <hlm-select-trigger
+                  buttonId="emp-status"
+                  [forceInvalid]="isInvalid('status')"
+                  class="h-10! w-full border-neutral-200 bg-white text-sm"
+                >
+                  <hlm-select-value placeholder="Select status..." />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal>
+                  <hlm-select-group>
+                    @for (status of statuses; track status) {
+                      <hlm-select-item [value]="status">{{ status }}</hlm-select-item>
+                    }
+                  </hlm-select-group>
+                </hlm-select-content>
+              </hlm-select>
+
+              @if (isInvalid('status')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('status') }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-basicSalary" class="text-xs font-medium text-[#111111]">
+                Basic Salary (IDR) <span class="text-rose-500">*</span>
+              </label>
+              <input
+                hlmInput
+                id="emp-basicSalary"
+                type="number"
+                min="1"
+                step="any"
+                placeholder="e.g. 7500000"
+                formControlName="basicSalary"
+                [attr.aria-invalid]="isInvalid('basicSalary')"
+                class="h-10 border-neutral-200 bg-white px-3 text-sm tabular-nums focus-visible:border-[#111111] focus-visible:ring-0"
+              />
+              @if (isInvalid('basicSalary')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('basicSalary') }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label hlmLabel for="emp-description" class="text-xs font-medium text-[#111111]">
+                Role / Description <span class="text-rose-500">*</span>
+              </label>
+              <input
+                hlmInput
+                id="emp-description"
+                type="text"
+                placeholder="e.g. Frontend Engineer"
+                formControlName="description"
+                [attr.aria-invalid]="isInvalid('description')"
+                class="h-10 border-neutral-200 bg-white px-3 text-sm focus-visible:border-[#111111] focus-visible:ring-0"
+              />
+              @if (isInvalid('description')) {
+                <p class="text-[11px] text-destructive">{{ getErrorMessage('description') }}</p>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-2.5 border-t border-neutral-200 bg-neutral-50/50 px-6 py-4">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          class="px-4 text-xs"
+          (click)="cancel()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          class="bg-[#111111] px-5 text-xs font-medium text-white hover:bg-neutral-800"
+        >
+          Save
+        </button>
+      </footer>
+    </form>
+  }
+</div>
