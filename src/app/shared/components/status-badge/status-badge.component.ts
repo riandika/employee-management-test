@@ -2,6 +2,19 @@ import { Component, computed, input } from '@angular/core';
 
 export type BadgeVariant = 'active' | 'inactive' | 'on_leave' | 'neutral';
 
+export function getEmployeeStatusVariant(status: string): BadgeVariant {
+  switch (status) {
+    case 'Active':
+      return 'active';
+    case 'Inactive':
+      return 'inactive';
+    case 'On Leave':
+      return 'on_leave';
+    default:
+      return 'neutral';
+  }
+}
+
 @Component({
   imports: [],
   selector: 'app-status-badge',

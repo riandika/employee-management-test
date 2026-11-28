@@ -34,6 +34,7 @@ import { EmployeeService } from '../../../core/services/employee.service';
 import { AvatarInitialsComponent } from '../../../shared/components/avatar-initials/avatar-initials.component';
 import {
   BadgeVariant,
+  getEmployeeStatusVariant,
   StatusBadgeComponent,
 } from '../../../shared/components/status-badge/status-badge.component';
 import { RupiahPipe } from '../../../shared/pipes/rupiah.pipe';
@@ -293,16 +294,7 @@ export class EmployeeListComponent {
   }
 
   protected getStatusVariant(status: string): BadgeVariant {
-    switch (status) {
-      case 'Active':
-        return 'active';
-      case 'Inactive':
-        return 'inactive';
-      case 'On Leave':
-        return 'on_leave';
-      default:
-        return 'neutral';
-    }
+    return getEmployeeStatusVariant(status);
   }
 
   private updateQueryParams(
